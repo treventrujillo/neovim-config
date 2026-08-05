@@ -1,13 +1,25 @@
 vim.opt.signcolumn = 'yes'
 
 vim.lsp.config["lua_ls"] = {
-cmd = { "lua-language-server" },
+  cmd = { "lua-language-server" },
   filetypes = { "lua" },
   settings = {
     Lua = {
       runtime = {
         version = "LuaJIT",
-      }
+      },
+      diagnostics = {
+        globals = { "vim" },
+      },
+      workspace = {
+        -- Nvim's own runtime only -- pulling in every plugin here makes
+        -- lua_ls noticeably slower for little gain.
+        library = {
+          vim.env.VIMRUNTIME .. "/lua",
+          "${3rd}/luv/library",
+        },
+        checkThirdParty = false,
+      },
     }
   },
 }
@@ -26,9 +38,9 @@ vim.lsp.config["rust-analyzer"] = {
         }
       },
       completion = {
-        termSearch = {
-          enable = false
-        }
+        -- termSearch = {
+        --   enable = false
+        -- }
       },
     }
   }
@@ -131,6 +143,22 @@ vim.lsp.config["ts_ls"] = {
   filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact" },
   root_markers = { "tsconfig.json", "jsconfig.json", "package.json", ".git" },
 }
+
+-- Feed LSP items into the native completion menu, alongside the buffer/window
+-- sources from 'complete'. See config/completion.lua.
+vim.api.nvim_create_autocmd("LspAttach", {
+  callback = function(ev)
+    local client = vim.lsp.get_client_by_id(ev.data.client_id)
+    if not client or not client:supports_method("textDocument/completion") then
+      return
+    end
+    -- autotrigger stays off -- 'autocomplete' drives the popup. Enabling this
+    -- is what makes <C-y> expand snippets and apply auto-import text edits.
+    vim.lsp.completion.enable(true, client.id, ev.buf)
+    -- "o" is 'omnifunc', i.e. vim.lsp.omnifunc. First = highest priority.
+    vim.bo[ev.buf].complete = "o," .. vim.o.complete
+  end,
+})
 
 vim.lsp.enable("jdtls")
 vim.lsp.enable("lua_ls")

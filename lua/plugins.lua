@@ -22,19 +22,7 @@ return {
     config = true
   },
 
-  -- Nvim CMP (Autoompletion Engine)
-  {
-    {
-      "hrsh7th/nvim-cmp",
-    },
-    -- Autocomplete LSP
-    {
-      "hrsh7th/cmp-nvim-lsp",
-      dependencies = {
-          "hrsh7th/nvim-cmp"
-        },
-    },
-  },
+  -- Completion is native (Neovim 0.12+): see lua/config/completion.lua
 
   -- Colorschemes
   {
@@ -98,13 +86,6 @@ return {
   {
     'nvim-lualine/lualine.nvim',
     dependencies = { 'nvim-tree/nvim-web-devicons' },
-  },
-
-  -- Luasnip
-  {
-    "L3MON4D3/LuaSnip",
-    version = "v2.4.1",
-    run = "make install_jsregexp",
   },
 
   -- NvimTree
